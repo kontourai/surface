@@ -140,13 +140,14 @@
 /* Search & sort row */
 .search-row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0,1fr) auto;
   gap: 0.5rem;
   margin-top: 0.625rem;
 }
 
 .search-row input,
 .search-row select {
+  min-width: 0;
   height: 40px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);

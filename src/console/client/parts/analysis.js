@@ -23,7 +23,7 @@ function renderDonut(d) {
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   const dpr = window.devicePixelRatio || 1;
-  const size = 52;
+  const size = 76;
   canvas.width  = size * dpr;
   canvas.height = size * dpr;
   canvas.style.width  = size + "px";
@@ -32,7 +32,7 @@ function renderDonut(d) {
 
   const claims = d.claims ?? [];
   const total  = claims.length || 1;
-  const counts = { verified: 0, stale: 0, disputed: 0, rejected: 0, unknown: 0, assumed: 0, proposed: 0 };
+  const counts = { verified: 0, stale: 0, disputed: 0, rejected: 0, unknown: 0, assumed: 0, proposed: 0, superseded: 0, revoked: 0 };
   claims.forEach(c => { if (counts[c.status] !== undefined) counts[c.status]++; });
 
   const styles = getComputedStyle(document.body);
@@ -44,11 +44,13 @@ function renderDonut(d) {
     rejected: cssVar("--red", "#ff6f6f"),
     unknown: cssVar("--muted", "#72869b"),
     assumed: cssVar("--amber", "#f3b14b"),
-    proposed: cssVar("--blue", "#7aa2ff")
+    proposed: cssVar("--blue", "#7aa2ff"),
+    revoked: cssVar("--k-trust-revoked", styles.color),
+    superseded: cssVar("--k-trust-superseded", styles.color)
   };
 
   const slices = Object.entries(counts).filter(([, v]) => v > 0);
-  const cx = size / 2, cy = size / 2, r = 20, inner = 12;
+  const cx = size / 2, cy = size / 2, r = 35, inner = 26;
   let angle = -Math.PI / 2;
   ctx.clearRect(0, 0, size, size);
 
@@ -64,13 +66,13 @@ function renderDonut(d) {
     angle += sweep;
   });
 
-  // center text: verified count
+  // The adjacent filter carries the exact count.
   const verified = counts.verified;
   ctx.fillStyle = cssVar("--ink", "#eef3f8");
-  ctx.font = `bold ${verified > 9 ? 9 : 10}px ui-monospace, monospace`;
+  ctx.font = `600 ${cssVar("--k-text-sm", "14px")} ${cssVar("--k-font-ui", "sans-serif")}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(String(verified), cx, cy);
+  ctx.fillText(claims.length ? Math.round(100 * verified / total) + "%" : "—", cx, cy);
 }
 
 // ── main render ────────────────────────────────────────
