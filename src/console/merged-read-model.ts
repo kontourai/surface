@@ -1,3 +1,4 @@
+import { differentArtifactDigests, type ArtifactDigests } from "./artifact-digests.js";
 import { readFile } from "node:fs/promises";
 import { mergeBundlesDetailed, type MergeCollision } from "../merge.js";
 import { buildTrustReport } from "../report.js";
@@ -26,6 +27,7 @@ export interface ConsoleMergeCollision {
   droppedProducer: string;
   /** True when both records came from a single malformed input bundle (`merge.md` within-bundle case). */
   withinBundle: boolean;
+  artifactDigests?: ArtifactDigests;
 }
 
 /**
@@ -129,13 +131,21 @@ function enrichCollisions(collisions: MergeCollision[], bundles: TrustBundle[]):
     const bundle = bundles[index];
     return bundle ? producerIdentity(bundle) : `bundle-${index}`;
   };
-  return collisions.map((collision) => ({
-    collection: collision.collection,
-    id: collision.id,
-    keptProducer: identityFor(collision.keptFromBundle),
-    droppedProducer: identityFor(collision.droppedFromBundle),
-    withinBundle: collision.keptFromBundle === collision.droppedFromBundle,
-  }));
+  const claims = collisions.some((c) => c.collection === "claims")
+    ? bundles.map((bundle) => new Map(bundle.claims.map((claim) => [claim.id, claim])))
+    : [];
+  return collisions.map(({ collection, id, keptFromBundle, droppedFromBundle }) => {
+    const withinBundle = keptFromBundle === droppedFromBundle;
+    const artifactDigests = collection === "claims" && !withinBundle
+      ? differentArtifactDigests(claims[keptFromBundle]?.get(id), claims[droppedFromBundle]?.get(id))
+      : undefined;
+    return {
+      collection, id, withinBundle,
+      keptProducer: identityFor(keptFromBundle),
+      droppedProducer: identityFor(droppedFromBundle),
+      ...(artifactDigests ? { artifactDigests } : {}),
+    };
+  });
 }
 
 /**

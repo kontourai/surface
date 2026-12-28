@@ -11,6 +11,20 @@
 
 Use Surface to validate a trust bundle, recompute claim statuses from its recorded evidence and policies, and inspect missing, stale, or disputed support. Its CLI, library, local console, and agent-readable resources expose the resulting report. Derived status reflects the supplied records and policy; it does not establish that a claim is factually correct. As the shared transparency foundation for Kontour products, Surface connects evidence provenance to claims. See [Vision](docs/product/vision.md) for the fuller narrative.
 
+## Quickstart
+
+**Did we scan the build we’re shipping?** Try a release review with the samples included in this build. From a fresh checkout, use Node.js 22 or newer and the repository’s pinned pnpm version.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build
+node bin/surface.mjs console --demo
+```
+
+With this build installed on your PATH, run `surface console --demo` from any folder. Open the printed URL. In **Merge collisions**, CI and security report different SHA-256 digests for the same release. Check the file you plan to ship before relying on the scan.
+
+The demo is read-only. It uses three fictional inputs and leaves your project alone. Press Ctrl+C to stop. [Use your own evidence](docs/reference/console.md#merge-multiple-producer-bundles-into-one-view) or [run a terminal report](#report-on-a-sample-bundle).
+
 ## Who builds with it
 
 - **AI code governance** — [Veritas](https://kontourai.io/veritas) authors claims about repo areas, collects evidence per run, and lets reviewers (and agents) see exactly which claims this run's evidence supports — and which went stale when the code changed.
@@ -50,14 +64,14 @@ product layers listed above.
 
 ---
 
-## Quickstart
+## Report on a sample bundle
+
+From a project with the npm package installed, use the sample inside the package. Replace that path with your own trust bundle when ready.
 
 ```bash
 npm install -D @kontourai/surface
-npx surface report --input examples/surface-example-bundle.json --format summary
+npx surface report --input node_modules/@kontourai/surface/examples/surface-example-bundle.json --format summary
 ```
-
-The command reads a Surface trust input, derives claim statuses, and emits a local trust report — the basis for a point-in-time Trust Snapshot. In this repo the example bundle ships at `examples/surface-example-bundle.json`; after installing the package in another project, pass `--input` pointing at your own trust input file.
 
 The shipped example bundle is deliberately kept in its pre-rename `schemaVersion: 3` / legacy `surface` field shape (rather than migrated to `facet`) so this quickstart doubles as a live demonstration of the read-tolerance shim described in [Schema Versioning](docs/reference/schema-versioning.md#v3-to-v5-migration): the kernel still reads it correctly, but says so on stderr.
 

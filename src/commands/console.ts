@@ -4,6 +4,11 @@ import type { SurfaceConsoleConfig } from "../console/types.js";
 import { requireValue } from "./shared.js";
 
 export async function runConsole(args: string[]): Promise<void> {
+  if (args.includes("--demo")) {
+    if (args.length !== 1) throw new Error("--demo runs alone with bundled examples and a free local port");
+    const { startConsoleDemo } = await import("../console/demo.js");
+    return startConsoleDemo();
+  }
   let configPath: string | undefined;
   let port: number | undefined;
   let readModelPath: string | undefined;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
@@ -193,18 +193,62 @@ test("packed npm artifact installs, imports, and serves modern plus legacy MCP f
     });
     assert.match(cli.stdout, /Usage:/);
     assert.match(cli.stdout, /surface report/);
+    assert.match(cli.stdout, /surface console --demo/);
+    await exerciseInstalledDemo(cliPath, consumer);
 
     const installedFixture = path.join(
       installedPackageRoot,
       "examples",
       "surface-example-bundle.json",
     );
+    const report = await execFileAsync(cliPath, ["report", "--input", path.relative(consumer, installedFixture), "--format", "summary"], { cwd: consumer });
+    assert.match(report.stdout, /Claims: 4 \(unknown: 1, verified: 2, stale: 1\)/);
     await exerciseInstalledMcp(cliPath, installedFixture, consumer, "modern");
     await exerciseInstalledMcp(cliPath, installedFixture, consumer, "legacy");
   } finally {
     await rm(workspace, { recursive: true, force: true });
   }
 });
+
+async function exerciseInstalledDemo(cliPath: string, cwd: string): Promise<void> {
+  await assert.rejects(
+    execFileAsync(cliPath, ["console", "--config", "missing.json", "--demo"], { cwd, timeout: 5000 }),
+    /--demo runs alone/,
+  );
+  const store = path.join(cwd, "veritas.claims.json");
+  await writeFile(store, "leave this alone");
+  await mkdir(path.join(cwd, ".surface", "runs"), { recursive: true });
+  await writeFile(path.join(cwd, ".surface", "runs", "latest.json"), '{"private":"ambient-data"}');
+  const before = await readdir(cwd);
+  const child = spawn(cliPath, ["console", "--demo"], { cwd, stdio: ["ignore", "pipe", "inherit"] });
+  const lines = createInterface({ input: child.stdout });
+  try {
+    const [line] = await once(lines, "line", { signal: AbortSignal.timeout(10000) });
+    const url = /^Surface demo running at (http:\/\/127\.0\.0\.1:\d+)$/.exec(line)?.[1];
+    assert.ok(url, line);
+    const html = await (await fetch(url)).text();
+    assert.doesNotMatch(html, /leave this alone|ambient-data|node_modules|storePath/);
+    const model = await (await fetch(url + "/api/console-model?run=latest")).json();
+    assert.equal(model.claims.length, 5);
+    assert.equal(model.producers.length, 3);
+    assert.equal(model.collisions[0].id, "claim.build.artifact-digest");
+    assert.deepEqual(await (await fetch(url + "/api/runs")).json(), []);
+    for (const method of ["POST", "PUT", "DELETE"]) {
+      const route = method === "POST" ? "/api/claims" : "/api/claims/test";
+      assert.equal((await fetch(url + route, { method })).status, 405);
+    }
+    assert.equal((await fetch(url + "/api/stream")).status, 404);
+    assert.equal(await readFile(store, "utf8"), "leave this alone");
+    assert.deepEqual(await readdir(cwd), before);
+  } finally {
+    lines.close();
+    if (child.exitCode === null && child.signalCode === null) {
+      const stopped = once(child, "exit");
+      child.kill("SIGTERM");
+      await stopped;
+    }
+  }
+}
 
 async function exerciseInstalledMcp(
   cliPath: string,

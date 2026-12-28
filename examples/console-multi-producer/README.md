@@ -5,10 +5,12 @@ golden demo for `surface console --input` (repeatable), which mirrors
 `surface report --input`: each bundle is validated, the bundles are merged
 order-independently, and the merged ledger is projected into the console read model.
 
-Launch the merged view (from the repo root):
+For a read-only release review, run `node bin/surface.mjs console --demo` from the built repository root. Open the printed URL and compare the two digests in **Merge collisions**. Press Ctrl+C to exit.
+
+For a live view that watches these files, run the following from the same directory.
 
 ```sh
-npx surface console \
+node bin/surface.mjs console \
   --input examples/console-multi-producer/ci-producer.bundle.json \
   --input examples/console-multi-producer/review-producer.bundle.json \
   --input examples/console-multi-producer/security-producer.bundle.json

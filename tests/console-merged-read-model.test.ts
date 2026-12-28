@@ -118,6 +118,24 @@ test("buildMergedConsoleReadModel surfaces a same-id/different-content collision
   assert.equal(model.summary.collisionCount, 1);
 });
 
+test("only distinct full SHA-256 values for the same artifact and field are compared", () => {
+  const first = { ...ciProducer.claims[2], value: "sha256:" + "a".repeat(64) };
+  const second = { ...securityProducer.claims[1], value: "sha256:" + "9".repeat(64) };
+  function compare(other: typeof second) {
+    const model = buildMergedConsoleReadModel([
+      { ...ciProducer, claims: [first] },
+      { ...securityProducer, claims: [other] },
+    ]);
+    return buildSurfaceConsoleProjection(model).collisions[0]?.artifactDigests;
+  }
+  assert.deepEqual(compare(second), { kept: second.value, dropped: first.value });
+  assert.equal(compare({ ...second, subjectId: "another-build" }), undefined);
+  assert.equal(compare({ ...second, fieldOrBehavior: "another field" }), undefined);
+  assert.equal(compare({ ...second, value: "private note" }), undefined);
+  assert.equal(compare({ ...second, value: first.value.toUpperCase() }), undefined);
+  assert.equal(compare({ ...second, qualifiers: { platform: "macOS" } }), undefined);
+});
+
 test("merged read model is order-independent for producers and collision set", () => {
   const a = buildMergedConsoleReadModel([ciProducer, reviewProducer, securityProducer]);
   const b = buildMergedConsoleReadModel([securityProducer, ciProducer, reviewProducer]);

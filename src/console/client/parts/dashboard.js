@@ -44,6 +44,18 @@ function renderCollisions(d) {
   }
   section.removeAttribute("hidden");
   const items = collisions.map(c => {
+    if (c.artifactDigests) {
+      const { kept, dropped } = c.artifactDigests;
+      return `<li class="collision-item" data-collision-id="${esc(c.id)}">
+        <strong>The build digests disagree</strong>
+        <code class="collision-id">${esc(c.id)}</code>
+        <div class="digest-comparison">
+          <span>${esc(c.keptProducer)} <code>${esc(kept)}</code></span>
+          <span>${esc(c.droppedProducer)} <code>${esc(dropped)}</code></span>
+        </div>
+        <p class="collision-help">Match the release file to its SHA-256 digest before relying on either report.</p>
+      </li>`;
+    }
     const producers = c.withinBundle
       ? `within ${esc(c.keptProducer)}`
       : `${esc(c.keptProducer)} <span class="collision-vs">vs</span> ${esc(c.droppedProducer)}`;
@@ -57,7 +69,7 @@ function renderCollisions(d) {
       <h2 class="collision-title">Merge collisions</h2>
       <span class="collision-count">${collisions.length}</span>
     </div>
-    <p class="collision-help">Same id, different content across producers. The lexicographically-first content is kept; every losing record is reported here, never silently dropped.</p>
+    <p class="collision-help">The same ID has conflicting records. The merge keeps one by sort order. Check both sources before acting.</p>
     <ul class="collision-list">${items}</ul>`;
 }
 

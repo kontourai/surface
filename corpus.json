@@ -84,7 +84,7 @@
     { "source": "docs/adr/0005-merge-conformance.md", "section": "Contribute" }
   ],
   "topics": [
-    { "id": "quickstart", "title": "Quickstart: install and run a first trust report", "source": "README.md#quickstart" },
+    { "id": "quickstart", "title": "Quickstart with a read-only release review", "source": "README.md#quickstart" },
     { "id": "claims", "title": "Claims", "source": "docs/product/concepts.md#claim" },
     { "id": "evidence", "title": "Evidence", "source": "docs/product/concepts.md#evidence" },
     { "id": "transparency-gaps", "title": "Transparency gaps", "source": "docs/product/concepts.md#transparency-gap" },
