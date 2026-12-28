@@ -1,21 +1,21 @@
 # Walkthrough
 
-This is a real session against the shipped examples. Every command below runs against the repo examples. The output matches what `node bin/surface.mjs` produces (timestamps vary between runs).
+For a visual review, start with the [read-only release demo](../reference/console.md#try-a-release-review). For a terminal report, follow these steps in an npm project using Node.js 22 or newer.
 
 ## 1. Install and report against the default example
 
 ```bash
 npm install -D @kontourai/surface
-npx surface report --format summary
+npx surface report --input node_modules/@kontourai/surface/examples/surface-example-bundle.json --format summary
 ```
 
-The default example bundle is a small set of mixed-quality claims. Running the command emits a one-screen summary derived from `claims`, `evidence`, `policies`, and `events`:
+The example uses a legacy field name, so you will see a deprecation warning on stderr. The summary on stdout looks like this, with a different run ID.
 
 ```text
 Kontour Surface report surface-1778389263721
 Source: kontour-surface-validation-examples
 Claims: 4 (unknown: 1, verified: 2, stale: 1)
-Surfaces: repo-governance.developer-evidence: 1, field-attested-records.public-data: 1, fact-resolution.financial-facts: 1, surface.roadmap: 1
+Facets: repo-governance.developer-evidence: 1, field-attested-records.public-data: 1, fact-resolution.financial-facts: 1, surface.roadmap: 1
 High-impact unsupported: none
 Stale: claim.field-attested-records.registration-status
 Recompute needed: none
@@ -27,7 +27,7 @@ Transparency gaps: 3
 Each line answers a different question:
 
 - **Claims** — total count and the derived status breakdown.
-- **Surfaces** — where claims live (e.g. `field-attested-records.public-data`). This is a producer-defined namespace for grouping related claims — not the Surface product name. Useful when you have many claim types and want to see the spread.
+- **Facets** — where claims live (e.g. `field-attested-records.public-data`). This is a producer-defined namespace for grouping related claims — not the Surface product name. Useful when you have many claim types and want to see the spread.
 - **High-impact unsupported** — claims where impact is high but evidence is missing or weak. The first thing to look at.
 - **Stale** — claims whose verification has expired against their policy. Need re-verification before acting on them.
 - **Disputed** — claims contradicted by an event or another claim.
@@ -38,7 +38,7 @@ Each line answers a different question:
 Surface ships the `surface` passthrough adapter for already formatted `TrustBundle` JSON. It is the default for `surface report`.
 
 ```bash
-npx surface report --adapter surface --input examples/surface-example-bundle.json --format summary
+npx surface report --adapter surface --input node_modules/@kontourai/surface/examples/surface-example-bundle.json --format summary
 ```
 
 Custom producers can register their own adapters, but Surface no longer ships domain adapters for npm audit, field-attested records, or fact resolution. Producers that use authored claim stores should emit evidence per run or use a Veritas plugin.
@@ -46,7 +46,7 @@ Custom producers can register their own adapters, but Surface no longer ships do
 ## 3. Switch to JSON when piping to another system
 
 ```bash
-npx surface report --input examples/surface-example-bundle.json --format json
+npx surface report --input node_modules/@kontourai/surface/examples/surface-example-bundle.json --format json
 ```
 
 The JSON output is the full `TrustReport`: per-claim derived status, per-claim `confidenceBasis`, current `transparencyGaps` annotations, summary, and `evidenceRequirementsByClaimId`. Consume this when you need the structured shape; consume `summary` when a human is reading.

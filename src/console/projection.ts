@@ -1,3 +1,4 @@
+import { isDigestPair, type ArtifactDigests } from "./artifact-digests.js";
 import type { SurfaceConsoleRuntimeConfig } from "./types.js";
 import { buildClaimDetails, type SurfaceConsoleClaimDetail } from "./claim-detail-projection.js";
 
@@ -46,6 +47,7 @@ export interface SurfaceConsoleCollision {
   keptProducer: string;
   droppedProducer: string;
   withinBundle: boolean;
+  artifactDigests?: ArtifactDigests;
 }
 
 export interface SurfaceConsoleClaimCard {
@@ -132,6 +134,9 @@ function collisionsFromModel(value: unknown): SurfaceConsoleCollision[] {
     keptProducer: stringValue(record.keptProducer),
     droppedProducer: stringValue(record.droppedProducer),
     withinBundle: record.withinBundle === true,
+    ...(record.collection === "claims" && !record.withinBundle && isDigestPair(record.artifactDigests)
+      ? { artifactDigests: { kept: record.artifactDigests.kept, dropped: record.artifactDigests.dropped } }
+      : {}),
   }));
 }
 

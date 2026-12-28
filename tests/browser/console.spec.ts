@@ -109,6 +109,26 @@ test("empty state renders with producer command against zero-claim fixture", asy
   }
 });
 
+test("read-only demo compares the actual build digests and opens evidence without authoring", async ({ page }) => {
+  const errors = collectConsoleErrors(page);
+  const server = await startMergedSurfaceConsole(true);
+  try {
+    await page.goto(server.url);
+    await expect(page.locator("#runLabel")).toHaveText("Read-only demo");
+    await expect(page.locator("#projectName")).toContainText("Did we scan");
+    await expect(page.locator(".digest-comparison")).toContainText("sha256:aaaa1111");
+    await expect(page.locator(".digest-comparison")).toContainText("sha256:9999ffff");
+    await expect(page.locator("#addClaimBtn, #liveIndicator")).toHaveCount(0);
+    await expect(page.locator("#claimFeed .claim-card")).toHaveCount(5);
+    await page.locator("#claimFeed .claim-card").first().click();
+    await expect(page.locator("body")).toHaveClass(/sheet-open/);
+    await expect(page.locator("#detailSheetActions")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  } finally {
+    await server.stop();
+  }
+});
+
 test("merged multi-producer console: attribution bar, per-claim producers, and collision section", async ({ page }) => {
   const consoleErrors = collectConsoleErrors(page);
   const consoleServer = await startMergedSurfaceConsole();
@@ -255,7 +275,7 @@ const MERGED_SCREENSHOT_PATH = resolve(
   ".kontourai/flow-agents/surface-console-multi-bundle/console-multi-producer.png",
 );
 
-async function startMergedSurfaceConsole(): Promise<{ url: string; stop: () => Promise<void> }> {
+async function startMergedSurfaceConsole(demo = false): Promise<{ url: string; stop: () => Promise<void> }> {
   const port = 0;
   const dir = await mkdtemp(join(tmpdir(), "surface-console-merged-"));
   const storePath = join(dir, "veritas.claims.json");
@@ -263,7 +283,7 @@ async function startMergedSurfaceConsole(): Promise<{ url: string; stop: () => P
 
   const child = spawn(
     process.execPath,
-    [
+    demo ? ["bin/surface.mjs", "console", "--demo"] : [
       "bin/surface.mjs", "console",
       "--input", join(exampleDir, "ci-producer.bundle.json"),
       "--input", join(exampleDir, "review-producer.bundle.json"),
@@ -356,7 +376,7 @@ async function waitForConsole(child: ChildProcess, output: () => string): Promis
       throw new Error(`Surface Console exited early with code ${child.exitCode}:\n${output()}`);
     }
     try {
-      const announced = /^Surface console running at (http:\/\/localhost:\d+)/m.exec(output());
+      const announced = /^Surface (?:console|demo) running at (http:\/\/(?:localhost|127\.0\.0\.1):\d+)/m.exec(output());
       if (announced) {
         const url = announced[1].replace("localhost", "127.0.0.1");
         const response = await fetch(`${url}/api/console-model`);

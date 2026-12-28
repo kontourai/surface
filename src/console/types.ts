@@ -48,6 +48,7 @@ export interface SurfaceConsoleConfig {
 }
 
 export interface SurfaceConsoleRuntimeConfig extends SurfaceConsoleConfig {
+  demo?: boolean;
   readModel?: unknown;
   consoleModel?: unknown;
   emptyConsoleModel?: unknown;

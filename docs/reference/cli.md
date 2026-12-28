@@ -4,7 +4,13 @@ The first Surface interface is a local CLI. It should be boring, inspectable, an
 
 ## Commands
 
-Generate a report from a native Surface trust input:
+Try the [read-only release review](console.md#try-a-release-review) with bundled sample data in this build.
+
+```sh
+surface console --demo
+```
+
+Generate a report from a native Surface trust input in a checkout:
 
 ```bash
 surface report --input examples/surface-example-bundle.json --format summary

@@ -47,7 +47,7 @@ export function buildConsoleHtml(rawConfig: SurfaceConsoleRuntimeConfig = {}): s
           <path d="M20.58 12.01c-.26.27-.94 1.21-1.56 1.63s-1.4.65-2.13.88s-1.49.39-2.25.5s-1.54.19-2.3.2s-1.55-.01-2.31-.12s-1.53-.25-2.25-.5s-1.46-.57-2.08-1s-1.35-1.35-1.62-1.62M21.67 16.26c-.25.28-.9 1.25-1.5 1.69s-1.38.7-2.11.96s-1.48.45-2.23.6s-1.53.26-2.29.32s-1.55.08-2.32.04s-1.54-.11-2.3-.26s-1.51-.34-2.22-.63s-1.43-.63-2.04-1.09s-1.32-1.39-1.59-1.66"/>
           <path fill="currentColor" d="M19.52 7.4c.03.58-.83 1.36-1.45 1.81s-1.5.65-2.28.87s-1.59.35-2.4.42s-1.63.09-2.44.02s-1.63-.19-2.4-.43s-1.58-.56-2.19-1.05s-1.43-1.23-1.49-1.87s.56-1.51 1.14-1.96s1.52-.6 2.31-.75s1.62-.16 2.43-.15s1.63.11 2.43.22s1.62.24 2.41.44s1.66.34 2.32.74s1.58 1.11 1.61 1.69z"/>
         </svg>
-        Surface
+        Surface${config.demo ? " · Sample data" : ""}
       </p>
       <div class="dash-title-row">
         <h1 id="projectName">Loading…</h1>
@@ -68,7 +68,7 @@ export function buildConsoleHtml(rawConfig: SurfaceConsoleRuntimeConfig = {}): s
     <div class="dash-metrics-row">
       <canvas id="statusDonut" class="status-donut" width="52" height="52" aria-hidden="true"></canvas>
       <div id="consoleMetrics" class="dash-metrics"></div>
-      <span class="live-indicator" id="liveIndicator" data-live-state="connecting" aria-label="Connecting to live refresh…" title="Connecting to live refresh…"></span>
+      ${config.demo ? "" : `<span class="live-indicator" id="liveIndicator" data-live-state="connecting" aria-label="Connecting to live refresh…" title="Connecting to live refresh…"></span>`}
       <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark theme">
         <svg class="icon-moon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
           <path d="M12.5 9A6 6 0 015 1.5a6 6 0 100 11 6 6 0 007.5-3.5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -86,10 +86,10 @@ export function buildConsoleHtml(rawConfig: SurfaceConsoleRuntimeConfig = {}): s
     <div class="dash-toolbar">
       <div class="toolbar-top">
         <div id="surfaceChips" class="chip-strip" role="group" aria-label="Filter by surface"></div>
-        <button class="btn-add-claim" id="addClaimBtn" type="button">
+        ${config.demo ? "" : `<button class="btn-add-claim" id="addClaimBtn" type="button">
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           Claim
-        </button>
+        </button>`}
       </div>
       <div class="search-row">
         <input id="claimSearch" type="search" placeholder="Search claims…" autocomplete="off" aria-label="Search claims">

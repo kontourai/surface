@@ -94,6 +94,7 @@ function renderDetailFreshness(claim, evidence) {
 
 function renderDetailSheetActions(claim) {
   document.getElementById("detailSheetActions")?.remove();
+  if (cfg.demo) return;
   const sheetActions = document.createElement("div");
   sheetActions.id = "detailSheetActions";
   sheetActions.className = "sheet-top-actions";

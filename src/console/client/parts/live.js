@@ -132,5 +132,5 @@
   }
 
   // Boot — defer until DOM is ready (script runs after body content)
-  connect();
+  if (!cfg.demo) connect();
 })();

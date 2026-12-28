@@ -139,3 +139,26 @@
   color: var(--muted);
   padding: 0 0.15rem;
 }
+
+.digest-comparison {
+  display: grid;
+  width: 100%;
+  gap: var(--k-space-2);
+  font-size: var(--k-text-sm);
+}
+
+.digest-comparison span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--k-space-1);
+  font-weight: 600;
+}
+
+.digest-comparison code {
+  overflow-wrap: anywhere;
+  font-family: var(--k-font-mono);
+  font-size: var(--k-text-xs);
+  font-weight: 400;
+}

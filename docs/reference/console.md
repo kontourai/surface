@@ -6,7 +6,21 @@ Surface ships a local Surface Console server for any producer that emits a Surfa
 
 ## Quick start
 
-From a Builder or producer project directory:
+### Try a release review
+
+From a built checkout, run `node bin/surface.mjs console --demo`. With this build installed, the equivalent command from any folder is
+
+```sh
+surface console --demo
+```
+
+Open the printed address. Look for **Merge collisions**. The CI digest starts with `aaaa1111` and the security digest starts with `9999ffff`. Before shipping, compare the SHA-256 of the actual release file with the reports. A verified test result alone cannot settle which file was scanned.
+
+This mode merges the three shipped sample bundles once and serves a read-only snapshot on a free port at `127.0.0.1`. It skips project configuration, run archives, claim stores and file watchers. Run `--demo` on its own and press Ctrl+C to stop.
+
+### Inspect your project
+
+From a project directory with Surface installed:
 
 ```sh
 npx surface console
@@ -54,10 +68,10 @@ npx surface console \
   --input examples/console-multi-producer/security-producer.bundle.json
 ```
 
-The merged view adds two multi-producer affordances:
+Use the producer names and any conflicts to check the merged view.
 
 - **Producer attribution.** Every claim card names the producer(s) that asserted it, built from each input bundle's optional `producerId` (falling back to `source`). An identical shared claim contributed by several producers dedups to one card that still lists all of them. Because a merged bundle never carries a top-level `producerId` (`merge.md` §5 rule 3), attribution is carried as projection metadata keyed by claim id, built during the merge step — not read back off the merged bundle.
-- **Merge collisions.** Same claim id, different content across producers is surfaced in a dedicated "Merge collisions" section that names the colliding producers. The lexicographically-first content is kept and every losing record is reported there, never silently dropped (`merge.md` §6). The [`examples/console-multi-producer/`](../../examples/console-multi-producer/) demo ships a build-digest collision between the CI and security producers.
+- **Merge collisions.** Same claim id, different content across producers is surfaced in a dedicated "Merge collisions" section that names the colliding producers. The lexicographically-first content is kept and every losing record is reported there, never silently dropped (`merge.md` §6). The [`examples/console-multi-producer/`](../../examples/console-multi-producer/) demo ships a build-digest collision between the CI and security producers. The console shows both SHA-256 values when two unqualified artifact-digest claims for the same artifact and field contain different full digests. Other collisions keep their producer labels without showing the dropped values.
 
 Implementation note: `surface console`, `*.console.json`, `/console.js`, and `/console.css` are current implementation names. Product-facing language should describe the Operator experience as the Surface Console.
 
